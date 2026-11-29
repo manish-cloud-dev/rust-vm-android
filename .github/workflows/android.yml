@@ -3,12 +3,10 @@ name: Build Rust VM Android APK
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
 
   pull_request:
-    branches:
-      - main
+    branches: [main]
 
   workflow_dispatch:
 
@@ -70,7 +68,7 @@ jobs:
             -t arm64-v8a \
             -t armeabi-v7a \
             -t x86_64 \
-            -o ../app/src/main/jniLibs \
+            -o ../android/app/src/main/jniLibs \
             build --release
 
       # 9. Verify native libraries
@@ -78,29 +76,30 @@ jobs:
         run: |
           echo "Checking Rust libraries..."
 
-          find app/src/main/jniLibs -name "*.so"
+          find android/app/src/main/jniLibs -name "*.so"
 
-          test -f app/src/main/jniLibs/arm64-v8a/librustvm.so
+          test -f android/app/src/main/jniLibs/arm64-v8a/librustvm.so
 
-      # 10. Install Gradle directly
-      # No local Gradle Wrapper required
+      # 10. Setup Gradle
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
 
-      # 11. Verify Gradle project
+      # 11. Verify Android project
       - name: Verify Android project
         run: |
-          echo "Checking Android Gradle files..."
+          echo "Checking Android project..."
 
-          test -f settings.gradle.kts -o -f settings.gradle
-          test -f app/build.gradle.kts -o -f app/build.gradle
+          test -f android/settings.gradle.kts -o -f android/settings.gradle
 
-          echo "Android project found."
+          test -f android/app/build.gradle.kts -o -f android/app/build.gradle
 
-      # 12. Build APK without gradlew
+          echo "Android project found successfully."
+
+      # 12. Build Android APK
       - name: Build Android APK
+        working-directory: android
         run: |
           gradle --no-daemon \
             --stacktrace \
@@ -109,17 +108,17 @@ jobs:
       # 13. Verify APK
       - name: Verify APK
         run: |
-          echo "Searching for generated APK..."
+          echo "Checking generated APK..."
 
-          find app/build/outputs/apk -name "*.apk"
+          find android/app/build/outputs/apk -name "*.apk"
 
-          test -n "$(find app/build/outputs/apk -name '*.apk' -print -quit)"
+          test -n "$(find android/app/build/outputs/apk -name '*.apk' -print -quit)"
 
       # 14. Upload APK
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: rust-vm-android-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
