@@ -187,12 +187,13 @@ pub fn execute(
 // Android JNI bridge
 
 #[no_mangle]
-pub extern "system" fn Java_com_example_rustvm_VmBridge_nativeExecute(
-    mut env: jni::JNIEnv,
-    _class: jni::objects::JClass,
-    bytecode: jni::objects::JByteArray,
+pub extern "system" fn Java_com_example_rustvm_VmBridge_nativeExecute<'local>(
+    mut env: jni::JNIEnv<'local>,
+    _class: jni::objects::JClass<'local>,
+    bytecode: jni::objects::JByteArray<'local>,
     max_steps: jni::sys::jint,
-) -> jni::objects::JString {
+) -> jni::objects::JString<'local> {
+
     let result = (|| -> Result<String, String> {
         let bytes = env
             .convert_byte_array(&bytecode)
@@ -233,6 +234,8 @@ pub extern "system" fn Java_com_example_rustvm_VmBridge_nativeExecute(
                 .expect("Could not create JNI string")
         })
 }
+
+// Unit tests
 
 #[cfg(test)]
 mod tests {
