@@ -1,0 +1,21 @@
+
+# Rust build artifacts
+/target/
+**/target/
+
+# Android build artifacts
+.gradle/
+**/build/
+local.properties
+
+# Generated native libraries
+android/app/src/main/jniLibs/
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Operating system
+.DS_Store
+Thumbs.db
